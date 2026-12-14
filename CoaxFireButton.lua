@@ -1,4 +1,4 @@
-behaviour("CoaxFireButton") --v1.3.3
+behaviour("CoaxFireButton") --v1.4.0
 
 function CoaxFireButton:Start()
     self.coax = self.targets.coax.GetComponent(Weapon)
@@ -7,6 +7,8 @@ function CoaxFireButton:Start()
     self.seat = self.targets.seatTarget.GetComponent(Seat)
     self.dataContainer = self.gameObject.GetComponent(DataContainer)
     self.keybind = self.dataContainer.GetString("keybind")
+
+    self.reloadTime = -1
 end
 
 function CoaxFireButton:LateUpdate()
@@ -24,8 +26,11 @@ function CoaxFireButton:LateUpdate()
                 self.audio.Stop()
             end
         end
+
+        self.reloadTime = -1
     else
         if Input.GetKey(self.keybind) and self.seat.occupant == Player.actor then
+            print(tostring(self.coax.ammo) .. " " .. tostring(Time.time) .. " " .. tostring(self.coax.isReloading) .. " " .. tostring(self.coax.canFire))
             if self.coax.canFire then
                 if Input.GetKeyDown(self.keybind) then
                     self.audio.Play()
@@ -33,7 +38,7 @@ function CoaxFireButton:LateUpdate()
                 end
 
                 self.coax.Shoot(true)
-            elseif self.coax.isReloading or self.coax.isOverheating then
+            elseif self.coax.isReloading or self.coax.isOverheating or self.coax.ammo == 0 then
                 self.audio.Stop()
             end
         end
@@ -41,9 +46,19 @@ function CoaxFireButton:LateUpdate()
         if not Input.GetKey(self.keybind) then
             self.audio.Stop()
         end
-    end
 
-    if self.coax.ammo == 0 then
-        self.coax:Reload()
+        if self.reloadTime == -1 then
+            if self.coax.ammo == 0 then
+                self.reloadTime = Time.time + self.coax.reloadTime
+            end
+        else
+            if self.reloadTime <= Time.time then
+                self.coax:InstantlyReload()
+                if Input.GetKey(self.keybind) and self.seat.occupant == Player.actor then -- without this the audio gets choppy
+                    self.audio.Play()
+                end
+                self.reloadTime = -1
+            end
+        end
     end
 end
