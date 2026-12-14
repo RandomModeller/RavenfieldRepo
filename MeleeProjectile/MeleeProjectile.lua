@@ -1,4 +1,4 @@
-behaviour("MeleeProjectile") --v1.0.2
+behaviour("MeleeProjectile") --v1.0.3
 
 function MeleeProjectile:Start()
     self.dataContainer = self.gameObject.GetComponent(DataContainer)
@@ -15,8 +15,9 @@ function MeleeProjectile:OnFire(projectile)
     local valid = true
 
     if self.onlyCountHits then
-        local ray = Ray(self.weapon.transform.position - self.weapon.user.facingDirection * 2 * self.weapon.radius,  self.weapon.user.facingDirection)
-        local raycast = Physics.Spherecast(ray, self.weapon.radius, self.weapon.range + 2 * self.weapon.radius, RaycastTarget.ProjectileHit)
+        valid = false
+        local ray = Ray(PlayerCamera.fpCamera.transform.position + PlayerCamera.fpCamera.transform.forward * 0.55, PlayerCamera.fpCamera.transform.forward)
+        local raycast = Physics.Spherecast(ray, self.weapon.radius, self.weapon.range, RaycastTarget.ProjectileHit)
         if raycast ~= nil then
             valid = raycast.transform.gameObject.layer == 8
         end
