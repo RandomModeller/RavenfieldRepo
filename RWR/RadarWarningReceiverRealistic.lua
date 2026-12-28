@@ -1,4 +1,4 @@
-behaviour("RadarWarningReceiverRealistic") --v1.1.0
+behaviour("RadarWarningReceiverRealistic") --v1.1.2
 
 function RadarWarningReceiverRealistic:Start()
     self.vehicleObject = self.targets.vehicleObject.GetComponent(Vehicle)
@@ -47,7 +47,10 @@ function RadarWarningReceiverRealistic:Start()
     self.iconScale = Vector3(1, 1, 1)
 
     self.transform = self.gameObject.transform
-    self.radarEmitterManager = GameObject.Find("RadarEmitterManager(Clone)").GetComponent(ScriptedBehaviour).self
+    local radarManager = GameObject.Find("RadarEmitterManager(Clone)")
+    if radarManager then
+        self.radarEmitterManager = radarManager.GetComponent(ScriptedBehaviour).self
+    end
 end
 
 function RadarWarningReceiverRealistic:CreateDot()
@@ -95,7 +98,7 @@ function RadarWarningReceiverRealistic:Update()
         end
 
         local vehiclePos = self.vehicleTransform.position
-        local normalVehiclePos = vehiclePos
+        local normalVehiclePos = Vector3(vehiclePos.x, vehiclePos.y, vehiclePos.z)
         vehiclePos.y = 0
 
         local launchingVehicles = {}
@@ -111,6 +114,7 @@ function RadarWarningReceiverRealistic:Update()
                 else
                     --local trans = missile.transform
                     local missilePos = missile.transform.position
+                    local missileAbove = missilePos.y >= normalVehiclePos.y
 
                     local distance = (missilePos - normalVehiclePos).sqrMagnitude
 
@@ -123,7 +127,6 @@ function RadarWarningReceiverRealistic:Update()
                     blip.emitter = -1
                     blip:SetName(self.missileText)
 
-                    local missileAbove = missilePos.y >= normalVehiclePos.y
                     blip.missileAbove = missileAbove
                     blip.missileBelow = not missileAbove
 
@@ -262,12 +265,15 @@ function RadarWarningReceiverRealistic:Update()
                             if isAirborne then
                                 blip:SetName(self.genericAirborneText)
                                 blip:Airborne(true)
-                                blip:Circle(false)
+                                blip:Ground(false)
                             else
                                 blip:SetName(self.genericGroundText)
                                 blip:Airborne(false)
-                                blip:Circle(false)
+                                blip:Ground(true)
                             end
+                            blip:Circle(false)
+                            blip:MissileAbove(false)
+                            blip:MissileBelow(false)
 
                             if distance <= self.genericCloseDistance then
                                 blip:SetPosition(self:GetBlipPosition(vehicle2Pos, vehiclePos) * self.closeMultiplier, self.transform.rotation)
