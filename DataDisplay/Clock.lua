@@ -1,4 +1,4 @@
-behaviour("Clock") --v1.0.0
+behaviour("Clock") --v1.0.1
 
 function Clock:Start()
     self.hour = self.targets.hour.transform
@@ -9,7 +9,7 @@ function Clock:Start()
 end
 
 function Clock:Update()
-    self.hour.localEulerAngles = self.rotationVector * Time.systemTimeHour * 30
-    self.minute.localEulerAngles = self.rotationVector * Time.systemTimeMinute * 6
+    self.hour.localEulerAngles = self.rotationVector * (Time.systemTimeHour + Time.systemTimeMinute / 60 + Time.systemTimeSecond / 3600) * 30
+    self.minute.localEulerAngles = self.rotationVector * (Time.systemTimeMinute + Time.systemTimeSecond / 60) * 6
     self.second.localEulerAngles = self.rotationVector * Time.systemTimeSecond * 6
 end
