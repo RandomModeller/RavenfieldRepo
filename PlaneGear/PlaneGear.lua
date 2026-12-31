@@ -1,4 +1,4 @@
-behaviour("PlaneGear") --v1.2.2
+behaviour("PlaneGear") --v1.3.0
 
 function PlaneGear:Start()
     self.dataContainer = self.gameObject.GetComponent(DataContainer)
@@ -20,11 +20,22 @@ function PlaneGear:Start()
     self.gearDeployDuration = 1 / self.gearDeployDuration
 
     self.drag = 0.045
-    local loadKeybind = true
-
     if self.dataContainer.HasFloat("drag") then
         self.drag = self.dataContainer.GetFloat("drag")
     end
+
+    self.heightThreshold = 20
+    if self.dataContainer.HasFloat("heightThreshold") then
+        self.heightThreshold = self.dataContainer.GetFloat("heightThreshold")
+    end
+
+    self.speedThreshold = 72
+    if self.dataContainer.HasFloat("speedThreshold") then
+        self.speedThreshold = self.dataContainer.GetFloat("speedThreshold")
+    end
+    self.speedThreshold = self.speedThreshold * self.speedThreshold
+    
+    local loadKeybind = true
     
     if self.dataContainer.HasString("keybind") then
         self.key = self.dataContainer.GetString("keybind")
@@ -48,7 +59,7 @@ function PlaneGear:Update()
         self.loadedKeybind = true
     end
 
-    if self.vehicle.playerIsInside then
+    if self.vehicle.driver.isPlayer then
         if Input.GetKeyDown(self.key) then
             self.gearDown = not self.gearDown
 
@@ -61,7 +72,7 @@ function PlaneGear:Update()
             end
         end
     else
-        self.animator.SetBool(self.name, self.heightChecker.height <= 20 and self.rigidbody.velocity.sqrMagnitude <= 5300)
+        self.animator.SetBool(self.name, self.heightChecker.height <= self.heightThreshold and self.rigidbody.velocity.sqrMagnitude <= self.speedThreshold)
     end
 
     self.gearValue = Mathf.Clamp(self.gearValue + (self.gearDown and 1 or -1) * self.gearDeployDuration * Time.deltaTime, 0, 1)
